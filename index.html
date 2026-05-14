@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HelpDesk IT - Ticket System</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; color: #1a202c; }
+
+    header {
+      background: #1e3a5f;
+      color: white;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 1.4rem; letter-spacing: 1px; }
+    header span { font-size: 0.85rem; opacity: 0.7; }
+
+    .container { max-width: 960px; margin: 30px auto; padding: 0 20px; }
+
+    .form-card {
+      background: white;
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .form-card h2 { margin-bottom: 16px; font-size: 1rem; color: #1e3a5f; }
+    .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .form-row input, .form-row select, .form-row textarea {
+      flex: 1; min-width: 180px;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    .btn {
+      background: #1e3a5f;
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+    .btn:hover { background: #2a4f80; }
+
+    .filters { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid #cbd5e0;
+      background: white;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .filter-btn.active { background: #1e3a5f; color: white; border-color: #1e3a5f; }
+
+    .ticket-list h2 { font-size: 1rem; color: #1e3a5f; margin-bottom: 12px; }
+    .ticket {
+      background: white;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .ticket-info h3 { font-size: 0.95rem; margin-bottom: 4px; }
+    .ticket-info p { font-size: 0.82rem; color: #718096; }
+    .ticket-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .badge {
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge.open     { background: #ebf8ff; color: #2b6cb0; }
+    .badge.progress { background: #fffbeb; color: #b7791f; }
+    .badge.resolved { background: #f0fff4; color: #276749; }
+    .badge.high     { background: #fff5f5; color: #c53030; }
+    .badge.medium   { background: #fffbeb; color: #b7791f; }
+    .badge.low      { background: #f0fff4; color: #276749; }
+    .ticket-actions { display: flex; gap: 6px; margin-top: 4px; }
+    .ticket-actions button {
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e0;
+      background: white;
+      cursor: pointer;
+      font-size: 0.75rem;
+    }
+    .ticket-actions button:hover { background: #edf2f7; }
+    .empty { text-align: center; color: #a0aec0; padding: 40px; font-size: 0.9rem; }
+    .stats { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+    .stat-card {
+      flex: 1; min-width: 120px;
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+    .stat-card .num { font-size: 1.8rem; font-weight: 700; color: #1e3a5f; }
+    .stat-card .label { font-size: 0.78rem; color: #718096; margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🖥️ HelpDesk IT — Ticket System</h1>
+  <span>Felipe Malpica · FelipeMalpicaTI</span>
+</header>
+
+<div class="container">
+
+  <div class="stats">
+    <div class="stat-card"><div class="num" id="stat-total">0</div><div class="label">Total Tickets</div></div>
+    <div class="stat-card"><div class="num" id="stat-open">0</div><div class="label">Open</div></div>
+    <div class="stat-card"><div class="num" id="stat-progress">0</div><div class="label">In Progress</div></div>
+    <div class="stat-card"><div class="num" id="stat-resolved">0</div><div class="label">Resolved</div></div>
+  </div>
+
+  <div class="form-card">
+    <h2>+ New Ticket</h2>
+    <div class="form-row">
+      <input type="text" id="title" placeholder="Issue title (e.g. Cannot connect to VPN)" />
+      <select id="priority">
+        <option value="high">🔴 High</option>
+        <option value="medium" selected>🟡 Medium</option>
+        <option value="low">🟢 Low</option>
+      </select>
+      <select id="category">
+        <option value="Network">Network</option>
+        <option value="Hardware">Hardware</option>
+        <option value="Software">Software</option>
+        <option value="Access">Access / Permissions</option>
+        <option value="Email">Email</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div class="form-row" style="margin-top:10px">
+      <textarea id="description" placeholder="Describe the issue..."></textarea>
+    </div>
+    <button class="btn" onclick="addTicket()">Submit Ticket</button>
+  </div>
+
+  <div class="ticket-list">
+    <h2>Tickets</h2>
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterTickets('all', this)">All</button>
+      <button class="filter-btn" onclick="filterTickets('open', this)">Open</button>
+      <button class="filter-btn" onclick="filterTickets('progress', this)">In Progress</button>
+      <button class="filter-btn" onclick="filterTickets('resolved', this)">Resolved</button>
+    </div>
+    <div id="tickets-container"></div>
+  </div>
+
+</div>
+
+<script>
+  let tickets = [
+    { id: 1, title: "Cannot connect to VPN", description: "User unable to connect since this morning.", priority: "high", category: "Network", status: "open", date: "2026-05-14" },
+    { id: 2, title: "Outlook not sending emails", description: "Emails stuck in outbox.", priority: "medium", category: "Email", status: "progress", date: "2026-05-13" },
+    { id: 3, title: "New laptop setup", description: "Configure new equipment for onboarding.", priority: "low", category: "Hardware", status: "resolved", date: "2026-05-12" }
+  ];
+  let currentFilter = 'all';
+
+  function addTicket() {
+    const title = document.getElementById('title').value.trim();
+    const description = document.getElementById('description').value.trim();
+    const priority = document.getElementById('priority').value;
+    const category = document.getElementById('category').value;
+    if (!title) { alert('Please enter a title.'); return; }
+    const ticket = {
+      id: Date.now(),
+      title, description, priority, category,
+      status: 'open',
+      date: new Date().toISOString().split('T')[0]
+    };
+    tickets.unshift(ticket);
+    document.getElementById('title').value = '';
+    document.getElementById('description').value = '';
+    renderTickets();
+  }
+
+  function changeStatus(id, status) {
+    tickets = tickets.map(t => t.id === id ? { ...t, status } : t);
+    renderTickets();
+  }
+
+  function deleteTicket(id) {
+    tickets = tickets.filter(t => t.id !== id);
+    renderTickets();
+  }
+
+  function filterTickets(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTickets();
+  }
+
+  function renderTickets() {
+    const container = document.getElementById('tickets-container');
+    const filtered = currentFilter === 'all' ? tickets : tickets.filter(t => t.status === currentFilter);
+    document.getElementById('stat-total').textContent = tickets.length;
+    document.getElementById('stat-open').textContent = tickets.filter(t => t.status === 'open').length;
+    document.getElementById('stat-progress').textContent = tickets.filter(t => t.status === 'progress').length;
+    document.getElementById('stat-resolved').textContent = tickets.filter(t => t.status === 'resolved').length;
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="empty">No tickets found.</div>';
+      return;
+    }
+    container.innerHTML = filtered.map(t => `
+      <div class="ticket">
+        <div class="ticket-info">
+          <h3>#${t.id} — ${t.title}</h3>
+          <p>${t.category} · ${t.date} · ${t.description}</p>
+        </div>
+        <div class="ticket-meta">
+          <span class="badge ${t.priority}">${t.priority.toUpperCase()}</span>
+          <span class="badge ${t.status}">${t.status === 'progress' ? 'In Progress' : t.status.charAt(0).toUpperCase() + t.status.slice(1)}</span>
+          <div class="ticket-actions">
+            <button onclick="changeStatus(${t.id}, 'open')">Open</button>
+            <button onclick="changeStatus(${t.id}, 'progress')">In Progress</button>
+            <button onclick="changeStatus(${t.id}, 'resolved')">Resolved</button>
+            <button onclick="deleteTicket(${t.id})">✕</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  renderTickets();
+</script>
+</body>
+</html>
